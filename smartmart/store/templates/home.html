@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block body %}<h2>Key Features</h2><table>{% for s,n in features %}<tr><td><a href="/{{s}}/">{{forloop.counter}}. {{n}}</a></td><td><a href="/{{s}}/">Open dashboard →</a></td></tr>{% endfor %}</table>{% endblock %}

@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block body %}<form method="post">{% csrf_token %}{{form.as_p}}<button>Sign in</button></form>{% if form.errors %}<p class="err">Wrong username or password.</p>{% endif %}{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}
+<div class="row"><input id="q" placeholder="Search name or type barcode"><button id="scan" type="button">Scan with camera</button></div><div id="cam" style="max-width:360px"></div><div id="found" class="row"></div>
+<h3>Current bill</h3><table id="cart"></table><p id="sum"></p>
+<form method="post">{% csrf_token %}<input type="hidden" name="cart" id="data"><button>Generate bill</button></form>
+<h3>Transaction history</h3><table>{% for b in bills %}<tr><td><a href="{% url 'bill' b.id %}">Bill {{b.id}}</a></td><td>{{b.at|date:"d-m-Y h:i A"}}</td><td>₹{{b.total}}</td><td>{% if b.paid %}Paid ({{b.method}}){% else %}Unpaid{% endif %}</td></tr>{% endfor %}</table>
+{{items|json_script:"items"}}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script>
+const P=JSON.parse(document.getElementById('items').textContent),C={},$=i=>document.getElementById(i);
+function el(tag,text,fn){const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;return e}
+function add(p){if((C[p.code]||0)<p.left){C[p.code]=(C[p.code]||0)+1;draw()}else alert('No more stock')}
+function find(){const q=$('q').value.toLowerCase();$('found').replaceChildren(...P.filter(p=>(p.name+' '+p.code).toLowerCase().includes(q)).slice(0,8).map(p=>el('button',`${p.name} ₹${p.price} (${p.left})`,()=>add(p))))}
+function draw(){let s=0,t=0;$('cart').replaceChildren(...Object.keys(C).map(c=>{const p=P.find(x=>x.code===c),r=el('tr',''),i=el('input','');i.type='number';i.min=0;i.max=p.left;i.value=C[c];i.onchange=()=>{const n=Math.min(p.left,Math.max(0,parseInt(i.value)||0));if(n)C[c]=n;else delete C[c];draw()};const d=el('td','');d.append(i);const a=p.price*C[c];s+=a;t+=Math.round(a*p.gst)/100;r.append(el('td',p.name),d,el('td','₹'+a.toFixed(2)));return r}));$('sum').textContent=`Subtotal ₹${s.toFixed(2)} | GST ₹${t.toFixed(2)} | Total ₹${(s+t).toFixed(2)}`;$('data').value=JSON.stringify(C)}
+$('q').oninput=find;
+$('scan').onclick=()=>{const s=new Html5Qrcode('cam');s.start({facingMode:'environment'},{fps:10,qrbox:220},code=>{s.stop();const p=P.find(x=>x.code===code);p?add(p):alert('Unknown barcode '+code)}).catch(e=>alert('Camera unavailable: '+e))};
+find();draw();
+</script>{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<p>{{b.at|date:"d-m-Y h:i A"}} | Cashier: {{b.staff}}</p>
+<table>{% for i in b.items.all %}<tr><td>{{i.product.name}}</td><td>{{i.qty}} × ₹{{i.price}}</td></tr>{% endfor %}</table><p>Subtotal ₹{{b.subtotal}} | GST ₹{{b.tax}} | <b>Total ₹{{b.total}}</b></p>
+{% if b.paid %}<p><b>PAID by {{b.method}}</b></p><button onclick="print()">Print</button>
+{% else %}{% if upi %}{% if b.demo %}<p>Demo QR, not payable.</p>{% endif %}<div id="qr"></div><p><a href="{{upi}}">Open UPI app</a></p>{% else %}<p>Set UPI_ID to show the UPI QR.</p>{% endif %}
+<form method="post">{% csrf_token %}<select name="method"><option>UPI</option><option>Cash</option><option>Card</option></select><button>Confirm payment received</button></form>
+{{upi|json_script:"u"}}<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script>const u=JSON.parse(document.getElementById('u').textContent),q=document.getElementById('qr');if(q)new QRCode(q,{text:u,width:180,height:180})</script>{% endif %}{% endblock %}
